@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>Snake Neon - Retro arcade game</title>
+  <!-- Google Fonts for Outfit and Press Start 2P for retro feeling -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&family=Press+Start+2P&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/src/style.css">
+</head>
+<body>
+  <!-- Ambient background glow particles (styled in CSS) -->
+  <div class="bg-glow bg-glow-1"></div>
+  <div class="bg-glow bg-glow-2"></div>
+
+  <div id="app" class="app-container">
+    
+    <!-- ================= HOME SCREEN ================= -->
+    <section id="home-screen" class="screen active">
+      <div class="header-container">
+        <h1 class="game-title neon-text">SNAKE<br><span class="neon-text-blue">NEON</span></h1>
+        <p class="game-subtitle">RETRO EVOLUTION</p>
+      </div>
+
+      <div class="menu-buttons">
+        <button id="btn-start-game" class="btn btn-primary btn-glow">START GAME</button>
+        <button id="btn-high-scores" class="btn btn-secondary">HIGH SCORES</button>
+        <button id="btn-settings" class="btn btn-secondary">SETTINGS</button>
+        <button id="btn-exit" class="btn btn-outline">EXIT GAME</button>
+      </div>
+
+      <div class="footer">
+        <p>V1.0.0 • Mobile Optimized</p>
+      </div>
+    </section>
+
+    <!-- ================= SETTINGS SCREEN ================= -->
+    <section id="settings-screen" class="screen">
+      <h2 class="screen-title neon-text-blue">SETTINGS</h2>
+      
+      <div class="settings-container glass-card">
+        <!-- Difficulty selection -->
+        <div class="settings-group">
+          <label class="settings-label">DIFFICULTY</label>
+          <div class="difficulty-selector">
+            <button class="diff-btn" data-diff="easy">EASY</button>
+            <button class="diff-btn active" data-diff="medium">MEDIUM</button>
+            <button class="diff-btn" data-diff="hard">HARD</button>
+          </div>
+          <p class="difficulty-desc" id="difficulty-desc">Medium speed. Solid walls. High challenge.</p>
+        </div>
+
+        <!-- Audio controls -->
+        <div class="settings-group toggle-group">
+          <div>
+            <label class="settings-label">MUSIC</label>
+            <p class="settings-sublabel">Looping chiptune melody</p>
+          </div>
+          <label class="switch">
+            <input type="checkbox" id="toggle-music" checked>
+            <span class="slider"></span>
+          </label>
+        </div>
+
+        <div class="settings-group toggle-group">
+          <div>
+            <label class="settings-label">SFX</label>
+            <p class="settings-sublabel">Arcade sound effects</p>
+          </div>
+          <label class="switch">
+            <input type="checkbox" id="toggle-sfx" checked>
+            <span class="slider"></span>
+          </label>
+        </div>
+
+        <!-- Vibration controller -->
+        <div class="settings-group toggle-group">
+          <div>
+            <label class="settings-label">VIBRATION</label>
+            <p class="settings-sublabel">Haptic collision feedback</p>
+          </div>
+          <label class="switch">
+            <input type="checkbox" id="toggle-vibrate" checked>
+            <span class="slider"></span>
+          </label>
+        </div>
+      </div>
+
+      <button id="btn-settings-back" class="btn btn-secondary btn-back">BACK TO MENU</button>
+    </section>
+
+    <!-- ================= HIGH SCORE SCREEN ================= -->
+    <section id="high-score-screen" class="screen">
+      <h2 class="screen-title neon-text-pink">LEADERBOARD</h2>
+      
+      <div class="high-scores-container glass-card">
+        <table class="high-scores-table">
+          <thead>
+            <tr>
+              <th style="width: 15%">RANK</th>
+              <th style="width: 50%">PLAYER</th>
+              <th style="width: 35%; text-align: right;">SCORE</th>
+            </tr>
+          </thead>
+          <tbody id="high-scores-body">
+            <!-- Dynamically populated via JS -->
+            <tr><td colspan="3" class="empty-table">No high scores yet!</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <button id="btn-scores-reset" class="btn btn-outline" style="margin-bottom: 12px; font-size: 0.8rem; padding: 8px 16px;">RESET SCORES</button>
+      <button id="btn-scores-back" class="btn btn-secondary btn-back">BACK TO MENU</button>
+    </section>
+
+    <!-- ================= GAME PLAY SCREEN ================= -->
+    <section id="game-screen" class="screen">
+      <div class="game-hud">
+        <div class="hud-item">
+          <span class="hud-label">SCORE</span>
+          <span id="game-score" class="hud-val neon-text">0000</span>
+        </div>
+        <div class="hud-item center-hud">
+          <span id="game-level-tag" class="level-pill">LEVEL 1</span>
+        </div>
+        <div class="hud-item" style="text-align: right;">
+          <span class="hud-label">HIGH SCORE</span>
+          <span id="game-highscore" class="hud-val neon-text-blue">0000</span>
+        </div>
+      </div>
+
+      <!-- Main Game Canvas Container -->
+      <div class="canvas-wrapper">
+        <canvas id="game-canvas" width="400" height="400"></canvas>
+        
+        <!-- Pause overlay -->
+        <div id="pause-overlay" class="overlay-modal hidden">
+          <div class="overlay-content glass-card">
+            <h2 class="neon-text-blue">PAUSED</h2>
+            <p>Game is currently paused</p>
+            <button id="btn-resume-game" class="btn btn-primary">RESUME</button>
+            <button id="btn-quit-game" class="btn btn-outline">QUIT GAME</button>
+          </div>
+        </div>
+
+        <!-- Countdown overlay -->
+        <div id="countdown-overlay" class="overlay-modal hidden">
+          <span id="countdown-number" class="countdown-text">3</span>
+        </div>
+      </div>
+
+      <!-- Controls Panel (Action buttons + Touch pad) -->
+      <div class="game-controls">
+        <div class="controls-header">
+          <button id="btn-pause-game" class="btn-icon">
+            <!-- SVG Pause Icon -->
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor">
+              <path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/>
+            </svg>
+          </button>
+          <span class="controls-tip">Swipe or use D-Pad to turn</span>
+        </div>
+
+        <!-- Custom D-Pad for Mobile Devices -->
+        <div class="dpad-container">
+          <div class="dpad-center"></div>
+          <button class="dpad-btn dpad-up" id="dpad-up" data-dir="up">
+            <svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor"><path d="M7 14l5-5 5 5H7z"/></svg>
+          </button>
+          <button class="dpad-btn dpad-left" id="dpad-left" data-dir="left">
+            <svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor"><path d="M14 17l-5-5 5-5v10z"/></svg>
+          </button>
+          <button class="dpad-btn dpad-right" id="dpad-right" data-dir="right">
+            <svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor"><path d="M10 17l5-5-5-5v10z"/></svg>
+          </button>
+          <button class="dpad-btn dpad-down" id="dpad-down" data-dir="down">
+            <svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor"><path d="M7 10l5 5 5-5H7z"/></svg>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= GAME OVER MODAL ================= -->
+    <section id="game-over-screen" class="overlay-modal screen hidden">
+      <div class="overlay-content game-over-box glass-card animate-pop">
+        <h1 class="neon-text-pink title-large">GAME OVER</h1>
+        
+        <div class="game-over-stats">
+          <div class="stat-row">
+            <span>FINAL SCORE</span>
+            <span id="final-score" class="neon-text">0</span>
+          </div>
+          <div class="stat-row">
+            <span>LEVELS REACHED</span>
+            <span id="final-level" class="neon-text-blue">1</span>
+          </div>
+          <div id="new-high-score-banner" class="high-score-badge hidden">
+            <span>NEW HIGH SCORE!</span>
+          </div>
+        </div>
+
+        <!-- Direct Name Input for Leaderboard -->
+        <div class="name-input-group" id="name-input-group">
+          <label for="player-name">ENTER NAME</label>
+          <input type="text" id="player-name" maxlength="10" placeholder="SNAKE" value="SNAKE">
+        </div>
+
+        <div class="game-over-actions">
+          <button id="btn-restart-game" class="btn btn-primary btn-glow">PLAY AGAIN</button>
+          <button id="btn-over-menu" class="btn btn-secondary">MAIN MENU</button>
+        </div>
+      </div>
+    </section>
+
+  </div>
+
+  <!-- Game configuration module files -->
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>
